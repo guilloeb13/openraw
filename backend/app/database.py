@@ -1,0 +1,65 @@
+"""
+Async database setup with SQLAlchemy and pgvector support
+"""
+from typing import AsyncGenerator
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+from sqlalchemy.orm import declarative_base
+from sqlalchemy.pool import NullPool
+from app.config import settings
+
+# Create async engine
+engine = create_async_engine(
+    settings.database_url,
+    echo=settings.environment == "development",
+    future=True,
+    poolclass=NullPool,  # Use NullPool for async to avoid connection pool issues
+)
+
+# Create async session factory
+AsyncSessionLocal = async_sessionmaker(
+    engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+    autocommit=False,
+    autoflush=False,
+)
+
+# Base class for models
+Base = declarative_base()
+
+
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """
+    Dependency function to get database session.
+    Yields an async session and ensures it's closed after use.
+    """
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
+        finally:
+            await session.close()
+
+
+async def init_db() -> None:
+    """
+    Initialize database tables.
+    Creates all tables defined in models.
+    """
+    async with engine.begin() as conn:
+        # Import models to register them with Base
+        from app.models import Document, Embedding  # noqa: F401
+
+        # Create tables
+        await conn.run_sync(Base.metadata.create_all)
+
+
+async def close_db() -> None:
+    """
+    Close database connections.
+    Should be called on application shutdown.
+    """
+    await engine.dispose()

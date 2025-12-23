@@ -1,0 +1,40 @@
+# FastAPI and Server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Database
+sqlalchemy==2.0.25
+asyncpg==0.29.0
+pgvector==0.2.4
+alembic==1.13.1
+
+# AI & ML
+langchain==0.1.4
+langchain-community==0.0.17
+langchain-google-genai==0.0.6
+google-generativeai==0.3.2
+sentence-transformers==2.3.1
+torch==2.1.2
+transformers==4.37.2
+
+# PDF Processing
+pypdf==4.0.1
+pypdf2==3.0.1
+
+# Google Drive
+google-auth==2.27.0
+google-auth-oauthlib==1.2.0
+google-auth-httplib2==0.2.0
+google-api-python-client==2.116.0
+
+# Utilities
+python-dotenv==1.0.1
+httpx==0.26.0
+aiofiles==23.2.1
+tenacity==8.2.3
+
+# CORS
+python-jose[cryptography]==3.3.0
